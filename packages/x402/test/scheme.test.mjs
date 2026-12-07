@@ -66,7 +66,7 @@ test("settle hook: own reference once, foreign never, released after a failure",
 test("declares the upfront flow", () => {
   const s = new Bb84PrepaidScheme();
   assert.deepEqual(s.paymentFlows[s.defaultAssetTransferMethod], { supported: ["upfront"], default: "upfront" });
-  assert.deepEqual(s.dynamicExtraFields, ["memo"]);
+  assert.deepEqual(s.dynamicExtraFields, ["memo", "repeatSettle"]);
   assert.throws(() => new Bb84PrepaidScheme({ secret: "short" }), /32 characters/);
   assert.match(String(s.validateFacilitatorSupport(BB84_NETWORK, { x402Version: 2, scheme: "bb84-prepaid", network: BB84_NETWORK, extra: { paymentFlow: "authorization" } })), /upfront/);
 });
