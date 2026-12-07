@@ -141,7 +141,9 @@ export function charge(options: Bb84ChargeOptions) {
       try {
         const requirements = {
           scheme: "bb84-prepaid", network: BB84_NETWORK, amount: request.amount, asset: currency, payTo: recipient,
-          maxTimeoutSeconds: 86400, extra: { memo, paymentFlow: "upfront" },
+          // repeatSettle: the ProofStore delivers once per transaction, so the facilitator may answer success
+          // again for this binding (e.g. when someone settled the public hash first).
+          maxTimeoutSeconds: 86400, extra: { memo, paymentFlow: "upfront", repeatSettle: true },
         };
         const res = await doFetch(`${facilitator}/settle`, {
           method: "POST",

@@ -108,7 +108,7 @@ export class Bb84PrepaidScheme implements SchemeNetworkServer {
   readonly paymentFlows = { [BB84_ASSET_TRANSFER_METHOD]: { supported: ["upfront"], default: "upfront" } } as const;
   /** The reference differs in every 402 response; the SDK must not compare it when it matches a
    *  presented payment against the offers of the current request. */
-  readonly dynamicExtraFields = ["memo"];
+  readonly dynamicExtraFields = ["memo", "repeatSettle"];   // repeatSettle: offers made before it existed still match
   readonly schemeHooks: SchemeServerHooks;
 
   private readonly key: Buffer;
@@ -173,7 +173,10 @@ export class Bb84PrepaidScheme implements SchemeNetworkServer {
       // added — so an offer that already has its reference is left alone.
       if (typeof (r.extra as Record<string, unknown> | undefined)?.memo === "string") return r;
       const reuse = paid !== undefined && this.sameOffer(presented!.accepted, r) && this.issuedFor(paid, r);
-      return { ...r, extra: { ...(r.extra ?? {}), memo: reuse ? paid : this.newMemo(r) } };
+      // repeatSettle: this class delivers once per reference itself (MemoStore), so the facilitator may
+      // answer success again when a released reference is presented again (handler failed after settle).
+      // Without it the facilitator settles every transaction exactly once.
+      return { ...r, extra: { ...(r.extra ?? {}), memo: reuse ? paid : this.newMemo(r), repeatSettle: true } };
     });
   }
 
